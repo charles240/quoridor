@@ -15,68 +15,68 @@ URL = "https://pax.ulaval.ca/quoridor/api/a25/"
 
 
 def créer_une_partie(idul, secret):
-    """Créer une partie
+    
+    rep = requests.post(f"{URL}/jeux", auth=(idul, secret))
 
-    Args:
-        idul (str): idul du joueur
-        secret (str): secret récupéré depuis le site de PAX
+    if rep.status_code == 200:
+        data = rep.json()
+        return data["id"], data["état"]
+        
+    elif rep.status_code == 401:
+        raise PermissionError(rep.json()["message"])
+        
+    elif rep.status_code == 406:
+        raise RuntimeError(rep.json()["message"])
 
-    Raises:
-        PermissionError: Erreur levée lorsque le serveur retourne un code 401.
-        RuntimeError: Erreur levée lorsque le serveur retourne un code 406.
-        ConnectionError: Erreur levée lorsque le serveur retourne un code autre que 200, 401 ou 406
-
-    Returns:
-        tuple: Tuple constitué de l'identifiant de la partie en cours
-            et de l'état courant du jeu, après avoir décodé
-            le JSON de sa réponse.
-    """
-    pass
+    else:
+        raise ConnectionError
 
 
 def appliquer_un_coup(id_partie, coup, position, idul, secret):
-    """Appliquer un coup
+    
+    rep = requests.put(
+        f"{URL}/jeux/{id_partie}", 
+        auth=(idul, secret), 
+        json={"coup": coup, "position": position},
+    )
+    
+    if rep.status_code == 200:
+        data = rep.json()
 
-    Args:
-        id_partie (str): Identifiant de la partie.
-        coup (str): Type de coup du joueur :
-                            'D' pour déplacer le jeton,
-                            'MH' pour placer un mur horizontal,
-                            'MV' pour placer un mur vertical;
-        position (list): La position [x, y] du coup.
-        idul (str): idul du joueur
-        secret (str): secret récupéré depuis le site de PAX
+        if data["partie"] == "terminée":
+            raise StopIteration(data["gagnant"])
 
-    Raises:
-        StopIteration: Erreur levée lorsqu'il y a un gagnant dans la réponse du serveur.
-        PermissionError: Erreur levée lorsque le serveur retourne un code 401.
-        ReferenceError: Erreur levée lorsque le serveur retourne un code 404.
-        RuntimeError: Erreur levée lorsque le serveur retourne un code 406.
-        ConnectionError: Erreur levée lorsque le serveur retourne un code autre que 200, 401 ou 406
+        return data["coup"], data["position"]
 
-    Returns:
-        tuple: Tuple constitué du coup joué par le serveur et de la position du coup,
-    """
-    pass
+    elif rep.status_code == 401:
+        raise PermissionError(rep.json()["message"])
+        
+    elif rep.status_code == 404:
+        raise ReferenceError(rep.json()["message"])
+        
+    elif rep.status_code == 406:
+        raise RuntimeError(rep.json()["message"])
+        
+    else:
+        raise ConnectionError
 
 
 def récupérer_une_partie(id_partie, idul, secret):
-    """Récupérer une partie
+    
+    rep = requests.get(f"{URL}/jeux/{id_partie}", auth=(idul, secret))
 
-    Args:
-        id_partie (str): identifiant de la partie à récupérer
-        idul (str): idul du joueur
-        secret (str): secret récupéré depuis le site de PAX
-
-    Raises:
-        PermissionError: Erreur levée lorsque le serveur retourne un code 401.
-        ReferenceError: Erreur levée lorsque le serveur retourne un code 404.
-        RuntimeError: Erreur levée lorsque le serveur retourne un code 406.
-        ConnectionError: Erreur levée lorsque le serveur retourne un code autre que 200, 401 ou 406
-
-    Returns:
-        tuple: Tuple constitué de l'identifiant de la partie en cours
-            et de l'état courant du jeu, après avoir décodé
-            le JSON de sa réponse.
-    """
-    pass
+    if rep.status_code == 200:
+        data = rep.json()
+        return data["id"], data["état"]
+    
+    elif rep.status_code == 401:
+        raise PermissionError(rep.json()["message"])
+        
+    elif rep.status_code == 404:
+        raise ReferenceError(rep.json()["message"])
+        
+    elif rep.status_code == 406:
+        raise RuntimeError(rep.json()["message"])
+        
+    else:
+        raise ConnectionError

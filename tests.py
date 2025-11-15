@@ -14,7 +14,7 @@ def test_formater_entête_pour_une_nouvelle_partie():
     ]
 
     attendu = "Légende:\n   1=Robin, murs=||||||||||\n   2=Al,    murs=||||||||||\n"
-
+               
     résultat = Quoridor(joueurs).formater_entête()
 
     assert résultat == attendu, "Échec du test de formater_entête pour une nouvelle partie"
@@ -97,6 +97,8 @@ def test_formater_le_jeu_pour_une_nouvelle_partie():
         "--|-----------------------------------\n"
         "  | 1   2   3   4   5   6   7   8   9\n"
     )
+
+
 
     résultat = str(Quoridor(joueurs, murs))
     print(résultat)

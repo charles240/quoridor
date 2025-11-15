@@ -8,7 +8,7 @@ from quoridor import Quoridor, interpréter_la_ligne_de_commande
 
 # Mettre ici votre IDUL comme clé et votre Jeton comme secret.
 JETONS = {
-    "votre_idul": "votre_secret",
+    "CHGAU223": "8f07387e-e832-4251-9c95-4307f520a97f",
 }
 
 AUTOMATIQUE = False
